@@ -779,7 +779,7 @@ const SOUND_EVENTS = [
 const SOUND_KEY = 'cookieClickerVN_sounds'; // bản cũ lưu âm trong localStorage, giờ chuyển sang IndexedDB
 let actx = null;
 const buffers = {}, soundNames = {}, soundSaved = {};
-const GAME_VERSION = '2.3.0', GAME_DATE = '2026-12-14';
+const GAME_VERSION = '2.3.1', GAME_DATE = '2026-12-14';
 let master = null, bgUrl = null, bgName = '';
 function out(c){
   if (!master || master.ctx !== c) {
@@ -1424,6 +1424,16 @@ function goldenDelay(first){
   const base = first ? 30000+Math.random()*60000 : 60000+Math.random()*120000;
   return base*(state.heaven.h_golden?0.5:1);
 }
+// Khi bấm trúng bánh vàng / bánh mưa, phần tử bị xoá ngay ở pointerdown nên cú "click" sinh ra sau đó (nhất là trên màn hình cảm ứng)
+// rơi xuống nút nằm bên dưới (ví dụ tab Tái sinh). Chặn các sự kiện đó trong vài trăm mili giây ở quanh chỗ vừa bấm.
+let shields = [];
+function shieldAt(e){ const n = performance.now(); shields = shields.filter(z => z.until > n); shields.push({ x:e.clientX, y:e.clientY, until:n + 700 }); }
+['click','dblclick','mousedown','mouseup','touchstart','touchend'].forEach(ev => window.addEventListener(ev, e => {
+  if (!shields.length) return;
+  const n = performance.now(); shields = shields.filter(z => z.until > n); if (!shields.length) return;
+  const p = (e.changedTouches && e.changedTouches[0]) || e;
+  if (shields.some(z => Math.hypot(p.clientX - z.x, p.clientY - z.y) <= 70)) { e.stopImmediatePropagation(); e.preventDefault(); }
+}, true));
 function scheduleGolden(first){ state.nextGoldenAt = Date.now() + goldenDelay(first); state.goldenUntil = 0; }
 function removeGolden(){ if (goldenEl) { goldenEl.remove(); goldenEl = null; } state.goldenUntil = 0; }
 function spawnGolden(life){
@@ -1432,7 +1442,7 @@ function spawnGolden(life){
   const px = 3 + Math.random()*94, py = 3 + Math.random()*90;      // theo % màn hình, xoay máy không bị lọt ra ngoài
   g.style.left = `calc(${px}% - ${(px*0.64).toFixed(1)}px)`;
   g.style.top = `calc(${py}% - ${(py*0.64).toFixed(1)}px)`;
-  g.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); collectGolden(); });
+  g.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); shieldAt(e); collectGolden(); });
   document.body.appendChild(g);
   goldenEl = g; state.goldenUntil = Date.now() + life;
 }
@@ -1461,7 +1471,7 @@ function startRain(){
     if (Date.now() > rainUntil || document.hidden) { if (Date.now() > rainUntil) { clearInterval(rainTimer); rainTimer = null; } return; }
     const d = document.createElement('div'); d.className = 'rain'; d.textContent = '🍪';
     d.style.left = (4 + Math.random()*88) + '%'; d.style.animationDuration = (3 + Math.random()*1.5) + 's';
-    d.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); if (!d.isConnected) return; d.remove();
+    d.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); if (!d.isConnected) return; shieldAt(e); d.remove();
       const g = Math.max(10, perClick()*5); gain(g); state.flags.rain = 1; play('click');
       const r = d.getBoundingClientRect(); const p = document.createElement('div'); p.className = 'pop'; p.textContent = '+' + fmt(g);
       p.style.position = 'fixed'; p.style.left = r.left + 'px'; p.style.top = r.top + 'px'; p.style.zIndex = 7; document.body.appendChild(p); setTimeout(()=>p.remove(), 1000);
