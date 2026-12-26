@@ -518,6 +518,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   @media (min-width: 760px) and (orientation: landscape) and (max-height: 560px) {
     body.ui2 #cookie { width: 150px; height: 150px; } body.ui2 .glow { width: 190px; height: 190px; }
   }
+
+  /* v2.9.0: tay thuận, ẩn khối, nhiệm vụ, cộng hưởng */
+  body.hide-stats #stats2 { display: none !important; }
+  body.hide-bar #metrics { display: none !important; }
+  body.lefty .viewbtns { right: auto; left: 4px; flex-direction: row-reverse; }
+  body.lefty.bigclick #viewBtns { right: auto; left: 12px; }
+  body.lefty.bigclick #bigbar { left: 170px; right: 10px; }
+  @media (min-width: 760px) and (orientation: landscape) {
+    body.lefty .wrap { grid-template-columns: minmax(420px, 1.3fr) minmax(320px, 1fr); }
+    body.lefty .left { order: 2; } body.lefty .panel { order: 1; }
+  }
+  .mis { display: grid; gap: 8px; margin: 8px 0; }
+  .mrow { background: var(--panel2); border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; }
+  .mrow .mi { font-size: 22px; grid-row: 1 / span 2; }
+  .mrow .mt { font-weight: 600; font-size: calc(14px * var(--fs)); }
+  .mrow .mb { height: 8px; border-radius: 6px; background: rgba(127,127,127,.25); overflow: hidden; }
+  .mrow .mb i { display: block; height: 100%; background: var(--ok); border-radius: 6px; }
+  .mrow .mr { font-size: calc(12px * var(--fs)); opacity: .75; grid-column: 2; }
+  .mrow button { grid-row: 1 / span 2; grid-column: 3; }
+  .mrow.done .mt { color: var(--ok); }
+  .item .syn { font-size: calc(11px * var(--fs)); opacity: .8; }
+  .item .req { font-size: calc(11px * var(--fs)); color: #e88; margin-top: 2px; }
+  .kmrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; font-size: calc(14px * var(--fs)); }
+  .kmrow .btn { min-width: 110px; }
 </style>
 </head>
 <body class="nosel">
@@ -584,6 +608,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="desc" id="dailyNote" style="margin-top:4px"></div>
         <div class="btns"><button class="btn heavenly" id="dailyBtn">🎁 Nhận quà</button></div>
       </div>
+      <h3>📋 Nhiệm vụ hôm nay</h3>
+      <div class="mis" id="missions" data-notr></div>
+      <div class="desc" id="misNote" data-notr></div>
       <h3>Lịch điểm danh</h3>
       <div id="dailyCal"></div>
       <h3>Phần thưởng chuỗi 7 ngày</h3>
@@ -599,6 +626,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="row"><label><input type="checkbox" id="vibOn"> 📳 Rung khi bấm bánh</label></div>
       <div class="desc" style="margin-bottom:8px">Rung chỉ chạy trên máy và trình duyệt có hỗ trợ (iPhone/Safari không hỗ trợ).</div>
       <div class="row"><label><input type="checkbox" id="hintOn"> 💡 Gợi ý công trình nên mua (hoàn vốn nhanh nhất)</label></div>
+      <h3>🖐️ Bố cục và hiển thị</h3>
+      <div class="row"><label>Bố cục tay thuận: <select class="fsel" id="handSel" aria-label="Bố cục tay thuận"><option value="right">Tay phải (mặc định)</option><option value="left">Tay trái</option></select></label></div>
+      <div class="desc" style="margin-bottom:8px">Tay trái: cửa hàng sang bên trái (tablet nằm ngang), nút ⤢ và ⛶ sang góc trái.</div>
+      <div class="row"><label><input type="checkbox" id="hideStatsOn"> Ẩn khối thống kê dưới bánh (tổng đã nướng, bánh vàng, điểm danh)</label></div>
+      <div class="row"><label><input type="checkbox" id="hideBarOn"> Ẩn thanh chỉ số (bánh/giây, bấm/giây, cách nhau)</label></div>
+      <div class="desc" style="margin-bottom:8px">Muốn ẩn cả số FPS thì tắt ô "Hiện số khung hình mỗi giây" ở trên.</div>
+      <h3>⌨️ Phím tắt</h3>
+      <div id="keyMap" data-notr></div>
+      <div class="btns"><button class="btn" id="keyReset">Đặt lại phím tắt</button></div>
+      <div class="desc" style="margin-bottom:8px">Enter luôn bấm bánh; phím 1 đến 6 chuyển tab. Bấm nút bên phải rồi nhấn phím mới để đổi.</div>
       <div class="row"><label><input type="checkbox" id="trailOn"> 👻 Để lại dấu vết (bóng ma) khi bấm trong ô bấm và vùng mở rộng</label></div>
       <div class="row"><label for="ghostSel">Kiểu bóng ma:</label> <select class="fsel" id="ghostSel" aria-label="Kiểu bóng ma"><option value="ripple">Vòng sóng</option><option value="ghost">Bóng ma 👻</option><option value="cookie">Bánh mờ 🍪</option><option value="spark">Lấp lánh ✨</option><option value="dot">Chấm sáng</option></select></div>
       <div class="desc" style="margin-bottom:8px">Dấu vết chỉ hiện khi dùng ô bấm hoặc ở vùng mở rộng, không có khi đang dùng hình bánh. Tự tắt khi bật chế độ tiết kiệm pin.</div>
@@ -871,7 +908,7 @@ CRIT_TIERS.forEach(([p,pr,n,need,ic],i)=>{
   const tot = Math.round(CRIT_TIERS.slice(0,i+1).reduce((a,t)=>a+t[0],0)*100);
   UPGRADES.push({ id:'crit'+i, name:n, icon:ic, price:pr, desc:'Bấm chí mạng x5–x10, tỉ lệ tổng '+tot+'%', type:'crit', req:()=>state.allClicks>=need });
 });
-function critChance(){ let c = 0; CRIT_TIERS.forEach((t,i)=>{ if (state.upgrades['crit'+i]) c += t[0]; }); return c; }
+function critChance(){ let c = 0; CRIT_TIERS.forEach((t,i)=>{ if (state.upgrades['crit'+i]) c += t[0]; }); if (state.heaven.h_crit) c += 0.03; return c; }
 // Cộng hưởng: mỗi công trình "nguồn" tăng sản lượng của công trình "đích"
 const bname = id => BUILDINGS.find(b=>b.id===id).name;
 const SYN = [
@@ -898,6 +935,12 @@ const HEAVEN = [
   { id:'h_cheap',   icon:'🏷️', name:'Thương lượng thần sầu',  cost:25, desc:'Công trình rẻ hơn 10%' },
   { id:'h_cps',     icon:'☁️', name:'Phước lành thiên đường', cost:50, desc:'Toàn bộ sản lượng x2' },
   { id:'h_buff',    icon:'⏳', name:'Thời gian kéo dài',      cost:100, desc:'Hiệu ứng bánh vàng kéo dài gấp đôi' },
+  { id:'h_click2',  icon:'🖐️', name:'Bàn tay vàng',           cost:150, req:'h_click',   desc:'Bánh mỗi lần bấm x2 (cộng dồn với Ngón tay thiên thần)' },
+  { id:'h_syn',     icon:'🔗', name:'Cộng hưởng thiên đường', cost:200, req:'h_cps',     desc:'Thưởng cộng hưởng công trình x2' },
+  { id:'h_crit',    icon:'💥', name:'Vận may thiên thần',     cost:250, req:'h_golden',  desc:'Thêm 3% tỉ lệ bấm chí mạng' },
+  { id:'h_daily',   icon:'📋', name:'Thợ săn nhiệm vụ',       cost:300, req:'h_offline', desc:'Phần thưởng nhiệm vụ hằng ngày x2' },
+  { id:'h_prest',   icon:'✨', name:'Hào quang chip',         cost:400, req:'h_cheap',   desc:'Mỗi chip tăng 3% sản lượng thay vì 2%' },
+  { id:'h_start2',  icon:'🏦', name:'Vốn khởi nghiệp lớn',    cost:500, req:'h_start',   desc:'Mỗi lượt mới thêm 1 triệu bánh, 20 Ngón tay máy và 10 Thợ làm bánh' },
 ];
 
 const ACH = [];
@@ -959,23 +1002,28 @@ function freshRun(){
 }
 function freshMeta(){
   return { allTimeBaked:0, allClicks:0, bestClickRate:0, goldenClicks:0, ascensions:0, prestige:0, chipsSpent:0,
-    nextGoldenAt:0, goldenUntil:0, daily:{ last:'', streak:0, total:0, days:[] }, hist:[], dayLog:{},
-    heaven:{}, ach:{}, flags:{}, start:Date.now(), settings:{ vol:0.6, muted:false, synth:true, music:true, musicVol:0.4, buyMode:1, font:'default', theme:'choco', skin:'chip', fontScale:1, keys:true, holdRate:20, lang:'vi', palm:true, hold:false, limit:true, bgOn:false, bgDim:0.45, noctx:true, nosel:true, ui:'new', numFmt:'short', bgm:'synth', sfx:'classic', fps:true, pad:false, volClick:1, volNotif:1, eco:false, vibrate:false, autoBk:true, hint:true, trail:true, ghost:'ripple' } };
+    nextGoldenAt:0, goldenUntil:0, bldBought:0, upgBought:0, mission:{ day:'', list:[], sec:0, bonus:0 }, daily:{ last:'', streak:0, total:0, days:[] }, hist:[], dayLog:{},
+    heaven:{}, ach:{}, flags:{}, start:Date.now(), settings:{ vol:0.6, muted:false, synth:true, music:true, musicVol:0.4, buyMode:1, font:'default', theme:'choco', skin:'chip', fontScale:1, keys:true, holdRate:20, lang:'vi', palm:true, hold:false, limit:true, bgOn:false, bgDim:0.45, noctx:true, nosel:true, ui:'new', numFmt:'short', bgm:'synth', sfx:'classic', fps:true, pad:false, volClick:1, volNotif:1, eco:false, vibrate:false, autoBk:true, hint:true, trail:true, ghost:'ripple', hand:'right', hideStats:false, hideBar:false, keymap:{ click:'Space', buy:'KeyB', big:'KeyX', full:'KeyF' } } };
 }
 let state = { ...freshMeta(), ...freshRun() };
 let buff = { mult:1, clickMult:1, until:0, label:'' };
 let testMode = false, realBackup = null;   // chế độ test chạy trên bản sao, tiến trình thật được cất ở realBackup
-function applyStartBonus(){ if (state.heaven.h_start) { state.cookies += 1000; state.owned.finger += 5; } }
+function applyStartBonus(){ if (state.heaven.h_start) { state.cookies += 1000; state.owned.finger += 5; } if (state.heaven.h_start2) { state.cookies += 1e6; state.owned.finger += 20; state.owned.baker += 10; } }
 
 // ================= Math =================
 function totalOwned(){ return Object.values(state.owned).reduce((a,b)=>a+b,0); }
+function synAuto(id){
+  const i = BUILDINGS.findIndex(b => b.id === id); if (i < 0 || i >= BUILDINGS.length-1) return 0;
+  let v = Math.min(1, Math.floor((state.owned[BUILDINGS[i+1].id]||0) / 10) * 0.05);
+  return state.heaven.h_syn ? v*2 : v;
+}
 function bldMult(id){
-  let m=1; UPGRADES.forEach(u=>{ if(u.type==='bld'&&u.target===id&&state.upgrades[u.id]) m*=2; });
+  let m = 1 + synAuto(id); UPGRADES.forEach(u=>{ if(u.type==='bld'&&u.target===id&&state.upgrades[u.id]) m*=2; });
   SYN.forEach(y=>{ if(state.upgrades[y.id] && y.from!==id && (y.to==='*'||y.to===id)) m *= 1 + y.pct*state.owned[y.from]; });
   return m;
 }
 function globMult(){ let m=1; UPGRADES.forEach(u=>{ if(u.type==='glob'&&state.upgrades[u.id]) m*=1.25; }); return m; }
-function prestigeMult(){ return 1 + 0.02*state.prestige; }
+function prestigeMult(){ return 1 + (state.heaven.h_prest?0.03:0.02)*state.prestige; }
 function achMult(){ return 1 + 0.01*Object.keys(state.ach).length; }
 function totalMult(){ return globMult()*prestigeMult()*achMult()*(state.heaven.h_cps?2:1); }
 function baseCps(){ return BUILDINGS.reduce((s,b)=>s+b.cps*state.owned[b.id]*bldMult(b.id),0)*totalMult(); }
@@ -984,6 +1032,7 @@ function cps(){ return baseCps()*(buffOn()?buff.mult:1); }
 function perClick(){
   let c = 1; UPGRADES.forEach(u=>{ if(u.type==='click'&&state.upgrades[u.id]) c*=2; });
   if (state.heaven.h_click) c *= 2;
+  if (state.heaven.h_click2) c *= 2;
   c = c*prestigeMult() + baseCps()*0.01;
   if (state.upgrades.click777) c *= 777;   // ×777 áp dụng cho toàn bộ số bánh mỗi lần bấm (kể cả phần cộng thêm từ sản lượng)
   return c*(buffOn()?buff.clickMult:1);
@@ -1017,7 +1066,7 @@ const SOUND_EVENTS = [
 const SOUND_KEY = 'cookieClickerVN_sounds'; // bản cũ lưu âm trong localStorage, giờ chuyển sang IndexedDB
 let actx = null;
 const buffers = {}, soundNames = {}, soundSaved = {};
-const GAME_VERSION = '2.8.0', GAME_DATE = '2026-12-14';
+const GAME_VERSION = '2.9.0', GAME_DATE = '2026-12-14';
 let master = null, bgUrl = null, bgName = '', buffRef = null, buffTotal = 1000;
 function out(c){
   if (!master || master.ctx !== c) {
@@ -1369,6 +1418,7 @@ function buildShop(){
     <div class="item" id="b_${b.id}" data-id="${b.id}">
       <div class="icon">${b.icon}</div>
       <div class="info"><div class="name">${b.name}</div><div class="desc"><span class="fl">${b.desc} · </span><span id="bc_${b.id}"></span>/giây mỗi cái</div>
+      <div class="syn" id="sy_${b.id}" data-notr></div>
       <div class="price"><span class="pc">🍪 <span id="bp_${b.id}"></span></span><span class="qty" id="bq_${b.id}"></span></div></div>
       <div class="owned" id="bo_${b.id}">0</div>
     </div>`).join('');
@@ -1402,6 +1452,7 @@ function buildHeaven(){
     <div class="item heaven" id="h_${h.id}" data-id="${h.id}">
       <div class="icon">${h.icon}</div>
       <div class="info"><div class="name">${h.name}</div><div class="desc">${h.desc}</div>
+      ${h.req ? `<div class="req" id="hr_${h.id}"><span>Cần:</span> <span>${HEAVEN.find(x=>x.id===h.req).name}</span></div>` : ''}
       <div class="price" id="hp_${h.id}">✨ ${h.cost} chip</div></div>
     </div>`).join('');
   $('heaven').querySelectorAll('.item').forEach(el=>el.onclick=()=>buyHeaven(el.dataset.id));
@@ -1449,6 +1500,10 @@ function render(){
     $('bq_'+b.id).dataset.q = plan.none ? tr('Chưa đủ') : tr('Mua') + ' ' + (mode==='max' ? plan.n : mode);
     $('bo_'+b.id).textContent=state.owned[b.id];
     $('bc_'+b.id).textContent=fmt(b.cps*bldMult(b.id)*totalMult());
+    { const bi = BUILDINGS.indexOf(b), nx = BUILDINGS[bi+1], el = $('sy_'+b.id);
+      if (!nx) el.textContent = '';
+      else { const v = synAuto(b.id), en = LANG === 'en', nn = en ? (EN_NAMES[nx.id] || nx.name) : nx.name;
+        el.textContent = v > 0 ? `🔗 +${Math.round(v*100)}% ${en?'from':'từ'} ${nn}` : (en ? `🔗 Every 10 ${nn} gives +5%` : `🔗 Cứ 10 ${nn} thì +5%`); } }
     if (state.owned[b.id]===0 && state.totalBaked < b.base && !testMode) reveal = false;
   });
 
@@ -1495,7 +1550,9 @@ function renderAsc(){
   HEAVEN.forEach(h=>{
     const el=$('h_'+h.id), owned=!!state.heaven[h.id];
     el.classList.toggle('done', owned);
-    el.classList.toggle('locked', !owned && !testMode && chips() < h.cost);
+    const reqOk = !h.req || !!state.heaven[h.req];
+    el.classList.toggle('locked', !owned && !testMode && (chips() < h.cost || !reqOk));
+    { const rq = $('hr_'+h.id); if (rq) rq.style.display = (owned || reqOk) ? 'none' : ''; }
     $('hp_'+h.id).textContent = owned ? '✅ Đã sở hữu' : `✨ ${h.cost} chip`;
   });
 }
@@ -1581,20 +1638,22 @@ function buyBuilding(id){
   const b=BUILDINGS.find(x=>x.id===id), plan=buyPlan(b);
   if(plan.none || state.cookies<plan.cost) return;
   if (saleOn() && !testMode) state.flags.sale = 1;
-  state.cookies-=plan.cost; state.owned[id]+=plan.n; lastBuyAt = Date.now(); spent(); play('buy'); checkAch(); render();
+  state.cookies-=plan.cost; state.owned[id]+=plan.n; state.bldBought=(state.bldBought||0)+plan.n; lastBuyAt = Date.now(); spent(); play('buy'); checkAch(); render();
 }
 function buyUpgrade(id){
   const u=UPGRADES.find(x=>x.id===id);
   if(state.upgrades[id]||(!testMode && state.cookies<u.price)) return;
   if (!testMode) state.cookies-=u.price;
-  state.upgrades[id]=1; lastBuyAt = Date.now(); spent(); play('buy'); toast('Đã mở: '+u.name); checkAch(); render();
+  state.upgrades[id]=1; state.upgBought=(state.upgBought||0)+1; lastBuyAt = Date.now(); spent(); play('buy'); toast('Đã mở: '+u.name); checkAch(); render();
 }
 function buyHeaven(id){
   const h=HEAVEN.find(x=>x.id===id);
   if(state.heaven[id]||(!testMode && chips()<h.cost)) return;
+  if (h.req && !state.heaven[h.req]) { toast(T('Cần mua "'+HEAVEN.find(x=>x.id===h.req).name+'" trước.', 'Buy "'+(EN_NAMES[h.req]||h.req)+'" first.')); return; }
   if (!testMode) state.chipsSpent+=h.cost;
   state.heaven[id]=1; lastBuyAt = Date.now(); play('buy'); toast('☁️ '+h.name,'heaven');
   if (id==='h_start' && state.totalBaked<1000) applyStartBonus();
+  if (id==='h_start2' && state.totalBaked<1000) { state.cookies += 1e6; state.owned.finger += 20; state.owned.baker += 10; }
   checkAch(); save(true); render();
 }
 function ascend(){
@@ -1715,7 +1774,8 @@ document.addEventListener('keydown', e=>{
   if (!loaded || !state.settings.keys || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!$('modal').classList.contains('hidden')) return;
   const t = e.target; if (typingIn(t) || ownButton(t)) return;
-  if (e.code === 'Space' || e.key === 'Enter') {
+  const km = state.settings.keymap || KM_DEF;
+  if (e.code === km.click || e.key === 'Enter') {
     e.preventDefault();
     if (e.repeat) return;   // tốc độ giữ phím do game tự điều khiển (20 lần/giây), không phụ thuộc tốc độ lặp phím của hệ điều hành
     if (otherTab) return;
@@ -1730,12 +1790,16 @@ document.addEventListener('keydown', e=>{
     }, stopKey); }, AUTO_DELAY);
   } else if (/^[1-6]$/.test(e.key)) {
     document.querySelector(`.tab[data-t=${KEY_TABS[+e.key-1]}]`).click();
-  } else if (e.key === 'b' || e.key === 'B') {
+  } else if (e.code === km.big) {
+    e.preventDefault(); setBig(!bigOn);
+  } else if (e.code === km.full) {
+    e.preventDefault(); $('fsBtn').click();
+  } else if (e.code === km.buy) {
     const i = BUY_MODES.indexOf(state.settings.buyMode); state.settings.buyMode = BUY_MODES[(i+1) % BUY_MODES.length];
     renderBuyMode(); render();
   }
 });
-document.addEventListener('keyup', e=>{ if (heldKey && (e.code === heldKey || e.key === heldKey)) stopKey(); if (e.code === 'Space' && state.settings.keys && !typingIn(e.target) && !ownButton(e.target)) e.preventDefault(); });
+document.addEventListener('keyup', e=>{ if (heldKey && (e.code === heldKey || e.key === heldKey)) stopKey(); if (e.code === (state.settings.keymap || KM_DEF).click && state.settings.keys && !typingIn(e.target) && !ownButton(e.target)) e.preventDefault(); });
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   t.blur();
@@ -1855,6 +1919,11 @@ function sanitize(raw){
    'ascensions','prestige','chipsSpent','nextGoldenAt','goldenUntil'].forEach(k => { out[k] = num(s[k], f[k]); });
   ['clicks','allClicks','bestClickRate','goldenClicks','ascensions','prestige','chipsSpent'].forEach(k => out[k] = Math.floor(out[k]));
   out.start = num(s.start, 0) || f.start;
+  out.bldBought = Math.max(0, Math.floor(num(s.bldBought, 0))); out.upgBought = Math.max(0, Math.floor(num(s.upgBought, 0)));
+  { const m = obj(s.mission), dr = /^\d{4}-\d{2}-\d{2}$/;
+    out.mission = { day: dr.test(m.day || '') ? m.day : '', sec: Math.max(0, Math.floor(num(m.sec, 0))), bonus: m.bonus ? 1 : 0,
+      list: (Array.isArray(m.list) ? m.list : []).filter(x => x && MIS_POOL.some(p => p.k === x.k)).slice(0,3)
+        .map(x => ({ k:x.k, t:Math.max(1, num(x.t, 1)), b:Math.max(0, num(x.b, 0)), c:x.c ? 1 : 0, n:x.n ? 1 : 0 })) }; }
   out.allTimeBaked = Math.max(out.allTimeBaked, out.totalBaked);
   out.allClicks = Math.max(out.allClicks, out.clicks);
   out.owned = { ...f.owned };
@@ -1896,6 +1965,9 @@ function sanitize(raw){
     bgm: ['synth','theme','chip','file'].includes(st.bgm) ? st.bgm : 'synth',
     sfx: ['classic','crunch','pop','coin8'].includes(st.sfx) ? st.sfx : 'classic',
     noctx: st.noctx === undefined ? d.noctx : !!st.noctx, nosel: st.nosel === undefined ? d.nosel : !!st.nosel,
+    hand: st.hand === 'left' ? 'left' : 'right',
+    hideStats: st.hideStats === undefined ? d.hideStats : !!st.hideStats, hideBar: st.hideBar === undefined ? d.hideBar : !!st.hideBar,
+    keymap: cleanKeymap(st.keymap),
   };
   return out;
 }
@@ -2182,6 +2254,90 @@ function bindSettings(){
 }
 
 // ================= Giao diện: bảng màu, kiểu bánh, cỡ chữ =================
+const T = (vi, en) => LANG === 'en' ? en : vi;
+const EN_NAMES = { finger:'Auto Clicker', baker:'Baker', farm:'Wheat Farm', mine:'Chocolate Mine', factory:'Factory', bank:'Cookie Bank', temple:'Cookie Temple',
+  rocket:'Spaceship', lab:'Laboratory', portal:'Space Portal', time:'Time Machine', anti:'Antimatter Condenser', prism:'Light Prism',
+  h_click:'Angel Finger', h_golden:'Golden Rain', h_offline:'Sleepless Oven', h_cheap:'Master Haggler', h_cps:'Heavenly Blessing', h_start:'Starter Kit' };
+const KM_DEF = { click:'Space', buy:'KeyB', big:'KeyX', full:'KeyF' };
+const KM_LABEL = { click:['Bấm bánh','Click the cookie'], buy:['Đổi chế độ mua (x1, x10, x100, tối đa)','Change buy mode (x1, x10, x100, max)'],
+  big:['Mở / đóng vùng bấm mở rộng','Toggle expanded click area'], full:['Bật / tắt toàn màn hình','Toggle fullscreen'] };
+function keyName(c){ if (c === 'Space') return 'Space'; if (/^Key/.test(c)) return c.slice(3); if (/^Digit/.test(c)) return c.slice(5); return c; }
+function keyReserved(c){ return ['Enter','NumpadEnter','Tab','Escape','Backspace','Delete'].includes(c) || /^(Digit[1-6]|Numpad[1-6])$/.test(c) || /^(Control|Shift|Alt|Meta|OS|Caps)/.test(c); }
+function cleanKeymap(k){
+  const o = { ...KM_DEF }, src = obj(k), used = new Set();
+  for (const a of Object.keys(KM_DEF)) { const v = src[a]; if (typeof v === 'string' && /^[A-Za-z0-9]{1,16}$/.test(v) && !keyReserved(v) && !used.has(v)) o[a] = v; used.add(o[a]); }
+  return o;
+}
+let keyCap = '';
+function renderKeyMap(){
+  const km = state.settings.keymap || KM_DEF;
+  $('keyMap').innerHTML = Object.keys(KM_DEF).map(a => `<div class="kmrow"><span>${T(...KM_LABEL[a])}</span><button class="btn kmb" data-a="${a}">${keyCap === a ? T('Bấm một phím… (Esc huỷ)','Press a key… (Esc cancels)') : keyName(km[a])}</button></div>`).join('');
+  $('keyMap').querySelectorAll('.kmb').forEach(b => b.onclick = () => { keyCap = b.dataset.a; renderKeyMap(); });
+}
+document.addEventListener('keydown', e => {
+  if (!keyCap) return;
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  const a = keyCap; keyCap = '';
+  if (e.code === 'Escape') { renderKeyMap(); return; }
+  if (keyReserved(e.code)) { toast(T('Phím này được dành riêng, hãy chọn phím khác.','That key is reserved, pick another one.')); renderKeyMap(); return; }
+  const other = Object.keys(KM_DEF).find(x => x !== a && state.settings.keymap[x] === e.code);
+  if (other) { toast(T('Phím này đang dùng cho: ','That key is already used for: ') + T(...KM_LABEL[other])); renderKeyMap(); return; }
+  state.settings.keymap[a] = e.code; save(true); renderKeyMap(); toast(T('Đã đổi phím tắt.','Shortcut changed.'));
+}, true);
+function applyLayout(){
+  const s = state.settings, b = document.body;
+  b.classList.toggle('lefty', s.hand === 'left'); b.classList.toggle('hide-stats', !!s.hideStats); b.classList.toggle('hide-bar', !!s.hideBar);
+  if ($('handSel')) { $('handSel').value = s.hand; $('hideStatsOn').checked = !!s.hideStats; $('hideBarOn').checked = !!s.hideBar; renderKeyMap(); }
+}
+// ----- Nhiệm vụ hằng ngày -----
+const MIS_POOL = [
+  { k:'click', icon:'👆', vi:'Bấm bánh {n} lần', en:'Click the cookie {n} times', t:()=>500, cur:()=>state.allClicks },
+  { k:'gold',  icon:'🌟', vi:'Bắt {n} bánh vàng', en:'Catch {n} golden cookies', t:()=>2, cur:()=>state.goldenClicks },
+  { k:'baked', icon:'🍪', vi:'Nướng thêm {n} bánh', en:'Bake {n} more cookies', t:()=>Math.max(5000, Math.round(baseCps()*900)), cur:()=>state.allTimeBaked },
+  { k:'bld',   icon:'🏗️', vi:'Mua {n} công trình', en:'Buy {n} buildings', t:()=>15, cur:()=>state.bldBought||0 },
+  { k:'upg',   icon:'⬆️', vi:'Mua {n} nâng cấp', en:'Buy {n} upgrades', t:()=>2, cur:()=>state.upgBought||0 },
+  { k:'time',  icon:'⏱️', vi:'Chơi {n} phút', en:'Play for {n} minutes', t:()=>10, cur:()=>Math.floor(((state.mission&&state.mission.sec)||0)/60) },
+];
+function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function ensureMissions(){
+  const day = dayKey(); if (!state.mission) state.mission = { day:'', list:[], sec:0, bonus:0 };
+  if (state.mission.day === day && state.mission.list.length === 3) return;
+  let h = hashStr(day); const rnd = () => (h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0, (h % 1000) / 1000);
+  const idx = MIS_POOL.map((_, i) => i); for (let i = idx.length-1; i > 0; i--) { const j = Math.floor(rnd()*(i+1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  state.mission = { day, sec:0, bonus:0, list: idx.slice(0,3).map(i => ({ k:MIS_POOL[i].k, t:MIS_POOL[i].t(), b:0, c:0, n:0 })) };
+  state.mission.list.forEach(m => { const p = MIS_POOL.find(x => x.k === m.k); m.b = p.cur(); });
+  if (!testMode) save(true);
+}
+function misProg(m){ const p = MIS_POOL.find(x => x.k === m.k); return Math.min(m.t, Math.max(0, p.cur() - m.b)); }
+function misMult(){ return state.heaven.h_daily ? 2 : 1; }
+function claimMission(i){
+  ensureMissions(); const m = state.mission.list[i]; if (!m || m.c || misProg(m) < m.t) return;
+  m.c = 1; const mul = misMult(), en = LANG === 'en';
+  if (i % 2 === 1) { buff = { mult:3, clickMult:1, until:Date.now() + 60000*mul, label:'📋 ' + (en ? 'Mission: output x3' : 'Nhiệm vụ: sản lượng x3') }; toast(T(`Nhận thưởng: sản lượng x3 trong ${60*mul} giây`, `Reward: output x3 for ${60*mul}s`)); }
+  else { const g = Math.max(1000, baseCps()*300) * mul; gain(g); toast(T('Nhận thưởng: ', 'Reward: ') + fmt(g) + T(' bánh',' cookies')); }
+  if (state.mission.list.every(x => x.c) && !state.mission.bonus) { state.mission.bonus = 1; const g = Math.max(5000, baseCps()*900) * mul; gain(g); toast(T('Hoàn thành cả 3 nhiệm vụ! Thưởng thêm ', 'All 3 missions done! Bonus ') + fmt(g) + T(' bánh',' cookies')); }
+  play('golden'); save(true); render();
+}
+let misHtml = '';
+function renderMissions(){
+  ensureMissions(); const en = LANG === 'en', mul = misMult();
+  const html = state.mission.list.map((m, i) => {
+    const p = MIS_POOL.find(x => x.k === m.k), pr = misProg(m), done = pr >= m.t, txt = (en ? p.en : p.vi).replace('{n}', fmt(m.t));
+    const rw = i % 2 === 1 ? (en ? `Reward: output x3 for ${60*mul}s` : `Thưởng: sản lượng x3 trong ${60*mul} giây`) : (en ? `Reward: ~5 minutes of cookies${mul>1?' (x2)':''}` : `Thưởng: khoảng 5 phút bánh${mul>1?' (x2)':''}`);
+    const btn = m.c ? `<button class="btn" disabled>${en?'Claimed':'Đã nhận'}</button>` : `<button class="btn heavenly" data-claim="${i}" ${done?'':'disabled'}>${en?'Claim':'Nhận'}</button>`;
+    return `<div class="mrow${done?' done':''}"><div class="mi">${p.icon}</div><div class="mt">${txt}</div>${btn}<div class="mb"><i style="width:${Math.round(pr/m.t*100)}%"></i></div><div class="mr">${fmt(pr)} / ${fmt(m.t)} · ${rw}</div></div>`;
+  }).join('');
+  if (html !== misHtml) { misHtml = html; $('missions').innerHTML = html; }
+  const left = state.mission.list.filter(m => !m.c).length;
+  $('misNote').textContent = state.mission.bonus ? T('Đã hoàn thành cả 3 nhiệm vụ hôm nay. Nhiệm vụ mới lúc 0 giờ.', 'All 3 missions done today. New ones at midnight.')
+    : T(`Còn ${left} nhiệm vụ chưa nhận. Hoàn thành cả 3 để nhận thêm phần thưởng lớn. Đổi ngày lúc 0 giờ.`, `${left} mission(s) left. Finish all 3 for a big bonus. Resets at midnight.`);
+}
+$('missions').onclick = e => { const b = e.target.closest('[data-claim]'); if (b) claimMission(+b.dataset.claim); };
+setInterval(() => {
+  if (!loaded || document.hidden) return;
+  ensureMissions(); if (!testMode) state.mission.sec++;
+  state.mission.list.forEach(m => { if (!m.c && !m.n && misProg(m) >= m.t) { m.n = 1; toast(T('📋 Nhiệm vụ hoàn thành! Vào tab Điểm danh để nhận thưởng.','📋 Mission complete! Open the Daily tab to claim the reward.')); } });
+}, 1000);
 function applyAppearance(){
   const s = state.settings, root = document.documentElement;
   const th = THEMES[s.theme] || THEMES.choco;
@@ -2193,6 +2349,7 @@ function applyAppearance(){
   document.querySelectorAll('#skinRow .swb').forEach(b => b.classList.toggle('on', b.dataset.k === s.skin));
   applyBg(); applyLimiter();
   if ($('fsRange')) { $('fsRange').value = s.fontScale; $('fsLabel').textContent = Math.round(s.fontScale * 100) + '%'; }
+  applyLayout();
 }
 document.addEventListener('contextmenu', e => {
   if (!state.settings.noctx) return;
@@ -2309,6 +2466,10 @@ function buildGuardUI(){
   $('ecoOn').onchange = () => { state.settings.eco = $('ecoOn').checked; document.body.classList.toggle('eco', state.settings.eco); save(true); };
   $('vibOn').checked = state.settings.vibrate;
   $('vibOn').onchange = () => { state.settings.vibrate = $('vibOn').checked; if (state.settings.vibrate) { if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} } else toast('Máy hoặc trình duyệt này không hỗ trợ rung'); } save(true); };
+  $('handSel').onchange = () => { state.settings.hand = $('handSel').value === 'left' ? 'left' : 'right'; applyLayout(); save(true); };
+  $('hideStatsOn').onchange = () => { state.settings.hideStats = $('hideStatsOn').checked; applyLayout(); save(true); };
+  $('hideBarOn').onchange = () => { state.settings.hideBar = $('hideBarOn').checked; applyLayout(); save(true); };
+  $('keyReset').onclick = () => { state.settings.keymap = { ...KM_DEF }; keyCap = ''; renderKeyMap(); save(true); toast(T('Đã đặt lại phím tắt.','Shortcuts reset.')); };
   $('hintOn').checked = state.settings.hint; $('hintOn').onchange = () => { state.settings.hint = $('hintOn').checked; render(); save(true); };
   $('bkOn').checked = state.settings.autoBk; $('bkOn').onchange = () => { state.settings.autoBk = $('bkOn').checked; save(true); };
   $('bkNow').onclick = () => { if (testMode) { toast('Đang ở chế độ test nên không sao lưu.'); return; } if (rotateBackup(JSON.stringify({ ...serialize(), tabId:TAB_ID }), true)) toast('Đã sao lưu'); else toast('Không sao lưu được (bộ nhớ trình duyệt đầy?)'); };
@@ -2525,6 +2686,7 @@ function buildDaily(){
   $('dailyBtn').onclick = claimDaily;
 }
 function renderDaily(){
+  renderMissions();
   const i = dailyInfo();
   DAILY.forEach((r,k)=>{
     const el = $('dd_'+k); let done = false, now = false;
@@ -3364,6 +3526,34 @@ const EN = {
 "Thư viện đã đủ 12 ảnh, hãy xoá bớt một ảnh": "The library is full (12 images), delete one first",
 "Xoá ảnh nền này?": "Delete this background?",
 "Xoá ảnh": "Delete image",
+"Bàn tay vàng": "Golden Hand",
+"Cần:": "Requires:",
+"Cộng hưởng thiên đường": "Heavenly Synergy",
+"Thưởng cộng hưởng công trình x2": "Building synergy bonus x2",
+"Vận may thiên thần": "Angel's Luck",
+"Thêm 3% tỉ lệ bấm chí mạng": "+3% critical click chance",
+"Thợ săn nhiệm vụ": "Mission Hunter",
+"Phần thưởng nhiệm vụ hằng ngày x2": "Daily mission rewards x2",
+"Hào quang chip": "Chip Aura",
+"Mỗi chip tăng 3% sản lượng thay vì 2%": "Each chip gives +3% output instead of +2%",
+"Vốn khởi nghiệp lớn": "Big Starting Capital",
+"Mỗi lượt mới thêm 1 triệu bánh, 20 Ngón tay máy và 10 Thợ làm bánh": "Each new run adds 1 million cookies, 20 Auto Clickers and 10 Bakers",
+"Bánh mỗi lần bấm x2 (cộng dồn với Ngón tay thiên thần)": "Cookies per click x2 (stacks with Angel Finger)",
+"📋 Nhiệm vụ hôm nay": "📋 Today's missions",
+"🖐️ Bố cục và hiển thị": "🖐️ Layout and display",
+"Bố cục tay thuận:": "Handedness layout:",
+"Bố cục tay thuận": "Handedness layout",
+"Tay phải (mặc định)": "Right-handed (default)",
+"Tay trái": "Left-handed",
+"Tay trái: cửa hàng sang bên trái (tablet nằm ngang), nút ⤢ và ⛶ sang góc trái.": "Left-handed: the shop moves to the left (landscape tablet) and the ⤢ and ⛶ buttons move to the left corner.",
+"Ẩn khối thống kê dưới bánh (tổng đã nướng, bánh vàng, điểm danh)": "Hide the stats block under the cookie (total baked, golden cookies, check-ins)",
+"Ẩn thanh chỉ số (bánh/giây, bấm/giây, cách nhau)": "Hide the metrics bar (cookies/s, clicks/s, gap)",
+"Muốn ẩn cả số FPS thì tắt ô \"Hiện số khung hình mỗi giây\" ở trên.": "To hide the FPS counter too, turn off \"Show frames per second\" above.",
+"⌨️ Phím tắt": "⌨️ Shortcuts",
+"Đặt lại phím tắt": "Reset shortcuts",
+"Enter luôn bấm bánh; phím 1 đến 6 chuyển tab. Bấm nút bên phải rồi nhấn phím mới để đổi.": "Enter always clicks the cookie; keys 1 to 6 switch tabs. Press the button on the right, then the new key, to change it.",
+"Đã đặt lại phím tắt.": "Shortcuts reset.",
+"Đã đổi phím tắt.": "Shortcut changed.",
 "Bấm vào chiếc bánh để nhận bánh. Mỗi lần bấm nhận số bánh ghi dưới chiếc bánh (“+… mỗi lần bấm”), gồm phần cơ bản cộng thêm <b>1% sản lượng mỗi giây</b> của bạn.": "Click the cookie to get cookies. Each click gives the amount shown under the cookie (“+… per click”): a base amount plus <b>1% of your output per second</b>.",
 "Dùng bánh để mua <b>công trình</b> trong tab Cửa hàng: chúng tự nướng bánh cho bạn mỗi giây, kể cả khi bạn không bấm. Giá mỗi công trình tăng khoảng 15% sau mỗi cái bạn mua.": "Spend cookies on <b>buildings</b> in the Shop tab: they bake cookies for you every second, even when you aren't clicking. Each building's price rises by about 15% for every one you buy.",
 "Chọn <b>x1 / x10 / x100 / Tối đa</b> ở đầu Cửa hàng để mua một lúc nhiều cái.": "Pick <b>x1 / x10 / x100 / Max</b> at the top of the Shop to buy several at once.",
@@ -3547,7 +3737,7 @@ function setLang(l, quiet){
   document.documentElement.lang = LANG;
   const sel = $('langSel'); if (sel) sel.value = LANG;
   trStatic(document.body);
-  applyBg(); meterTick(); if (typeof applyPad === 'function') try { applyPad(); renderBk(); renderBig(); renderBgGallery(); } catch (e) {}
+  applyBg(); meterTick(); if (typeof applyPad === 'function') try { applyPad(); renderBk(); renderBig(); renderBgGallery(); renderKeyMap(); misHtml = ''; if (currentTab()==='daily') renderMissions(); } catch (e) {}
   calKey = ''; chartsKey = '';
   render(); renderRemote(); renderXfer(); renderPwa(); renderUndo(); renderTest(); renderFontInfo(); renderSounds(); renderMusic(); renderBuyMode();
   trDyn();
